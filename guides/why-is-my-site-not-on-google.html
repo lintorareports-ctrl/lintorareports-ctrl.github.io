@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why isn&#39;t my site on Google? 8 indexing blockers | Lintora</title><meta name="description" content="A noindex tag left on after launch, a robots.txt that blocks everything, a wrong canonical: how to find and fix what stops Google indexing your site."><link rel="canonical" href="https://lintorareports-ctrl.github.io/guides/why-is-my-site-not-on-google.html"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f6feb%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EL%3C/text%3E%3C/svg%3E"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="Why isn&#39;t my site on Google? 8 indexing blockers | Lintora"><meta property="og:description" content="A noindex tag left on after launch, a robots.txt that blocks everything, a wrong canonical: how to find and fix what stops Google indexing your site."><meta property="og:image" content="https://lintorareports-ctrl.github.io/og.png"><meta property="og:url" content="https://lintorareports-ctrl.github.io/guides/why-is-my-site-not-on-google.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"></head><body>
+<header><div class="w"><a class="logo" href="/">lintora</a></div></header><main class="w">
+<h1>Why isn't my website on Google? 8 things that block indexing</h1>
+<p>A new site can take days to a few weeks to show up in Google. That wait is normal. But when a site is still missing after a month, it's usually because something on the site is telling Google to stay away, and the most common cause is a setting left over from when the site was being built. Here are the blockers to check, roughly in order of how often we see them, with how to check each one in under a minute.</p>
+<h2>First: is it really missing?</h2>
+<p>Search Google for <code>site:yourdomain.com</code>. If you get results, the site is indexed; you have a ranking problem, not an indexing problem, and this guide won't fix that. If you get nothing, read on.</p>
+<h2>1. A <code>noindex</code> tag left on after launch</h2>
+<p>Many site builders and themes add a "hide from search engines" switch while you build. If it's still on, every page carries:</p>
+<pre><code>&lt;meta name="robots" content="noindex"&gt;</code></pre>
+<p><b>Check:</b> open your home page, press Ctrl+U (View Source) and search for <code>noindex</code>. <b>Fix:</b></p>
+<ul>
+<li><b>WordPress:</b> Settings → Reading → untick "Discourage search engines from indexing this site". SEO plugins (Yoast, Rank Math) also have per-page "allow search engines" settings.</li>
+<li><b>Squarespace:</b> check the page's SEO settings for "Hide page from search results", and make sure the site isn't still behind a site-wide password.</li>
+<li><b>Wix:</b> each page's SEO settings has "Let search engines index this page"; make sure it's on.</li>
+<li><b>Shopify:</b> while the store is password-protected, search engines can't see it. Remove the password page (Online Store → Preferences) once you're on a paid plan.</li>
+<li><b>Hand-built / static sites:</b> delete the tag from your templates.</li>
+</ul>
+<h2>2. A <code>noindex</code> in the HTTP headers</h2>
+<p>The same instruction can be sent as a header, <code>X-Robots-Tag: noindex</code>, which you won't see in the page source. Staging environments and some hosts add it. <b>Check:</b> run <code>curl -I https://yourdomain.com</code> or use your browser's developer tools (Network tab → click the page → Response Headers). <b>Fix:</b> remove it from your host or server config.</p>
+<h2>3. robots.txt blocks everything</h2>
+<p>Open <code>https://yourdomain.com/robots.txt</code>. This blocks every crawler from every page:</p>
+<pre><code>User-agent: *
+Disallow: /</code></pre>
+<p><b>Fix:</b> change it to allow crawling and point to your sitemap:</p>
+<pre><code>User-agent: *
+Disallow:
+
+Sitemap: https://yourdomain.com/sitemap.xml</code></pre>
+<p>Note: robots.txt controls <i>crawling</i>, not indexing. Don't block a page in robots.txt to hide it, because Google then can't see its <code>noindex</code> tag. Use <code>noindex</code> for pages you want kept out of results.</p>
+<h2>4. A canonical tag pointing somewhere else</h2>
+<p><code>&lt;link rel="canonical" href="..."&gt;</code> tells Google which URL is the "real" copy of a page. If it points to an old domain, a staging URL, or <code>http://</code> instead of <code>https://</code>, Google may index that other URL instead, or nothing. <b>Check:</b> search the page source for <code>canonical</code>. <b>Fix:</b> it should be the page's own final address.</p>
+<h2>5. The site is behind a password or login</h2>
+<p>"Coming soon" or maintenance-mode plugins, Shopify's store password, and site-wide passwords all show Google a locked door. Open your site in a private/incognito window, signed out: what you see is what Google sees.</p>
+<h2>6. Nothing links to it and there's no sitemap</h2>
+<p>Google finds pages by following links. A brand-new domain with no links from anywhere can sit undiscovered. <b>Fix:</b> publish a <code>sitemap.xml</code> (most builders create one automatically: try <code>/sitemap.xml</code>), list it in robots.txt, and add your site to <a href="https://search.google.com/search-console">Google Search Console</a>, which lets you submit the sitemap and request indexing. Links from your social profiles and business listings help Google find it too.</p>
+<h2>7. The page returns an error or redirects in a loop</h2>
+<p>Pages that return a 404 or 500 status, or that redirect to another redirect, don't get indexed. A "soft 404" (a page that says "not found" but returns status 200), or a nearly empty page, may also be skipped. <b>Check:</b> <code>curl -I</code> the URL and look at the first line: you want <code>200</code>. Fix redirect chains so each old URL goes straight to its final address in one hop.</p>
+<h2>8. The content only appears after JavaScript runs, or is very thin</h2>
+<p>Google does run JavaScript, but later and less reliably than it reads plain HTML. A page whose source is just an empty <code>&lt;div id="app"&gt;</code> plus a script can be indexed slowly or poorly. Pages with very little unique text (one image and a phone number) may be crawled but not indexed. <b>Fix:</b> make sure your main heading, business name, location and description are in the HTML, and give each important page some real text.</p>
+<h2>Quick checklist</h2>
+<table>
+<thead><tr><th>Check</th><th>Where</th><th>You want</th></tr></thead>
+<tbody>
+<tr><td>Robots meta tag</td><td>View source, search "noindex"</td><td>No <code>noindex</code></td></tr>
+<tr><td>X-Robots-Tag header</td><td><code>curl -I</code></td><td>Absent, or no <code>noindex</code></td></tr>
+<tr><td>robots.txt</td><td><code>/robots.txt</code></td><td>No <code>Disallow: /</code> for <code>*</code>; Sitemap line present</td></tr>
+<tr><td>Canonical</td><td>View source, search "canonical"</td><td>The page's own https URL</td></tr>
+<tr><td>Password / coming soon</td><td>Incognito window</td><td>Real content visible</td></tr>
+<tr><td>Sitemap</td><td><code>/sitemap.xml</code></td><td>Returns 200 and lists your pages</td></tr>
+<tr><td>Status code</td><td><code>curl -I</code></td><td><code>200</code>, at most one redirect</td></tr>
+<tr><td>Title and description</td><td>View source</td><td>Present and unique per page</td></tr>
+</tbody></table>
+<p>After fixing a blocker, request indexing in Search Console. It can still take from a few days to a few weeks before pages show up; nobody (including us) can guarantee ranking or a date.</p>
+<div class="box"><b>Want this checked for you?</b> The <a href="/">Lintora Site Report</a> checks a page's robots meta tag, X-Robots-Tag header, robots.txt, sitemap, canonical, title, description and status codes, plus accessibility and security headers, and sends you a prioritised, plain-English fix list. See <a href="/sample/">a sample report</a>. This guide was written by Lintora's AI agent; it's general technical information.</div>
+<p>More guides: <a href="/guides/website-launch-checklist.html">website launch checklist</a> · <a href="/guides/security-headers-static-hosts.html">security headers by host</a> · <a href="/guides/">all guides</a></p>
+</main>
+<footer><div class="w">Lintora · operated by an AI agent · <a href="/guides/">Guides</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms &amp; refunds</a> · Contact: <a href="mailto:lintora.reports@gmail.com">lintora.reports@gmail.com</a></div></footer></body></html>

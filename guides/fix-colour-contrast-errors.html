@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to fix colour contrast errors (with real ratios) | Lintora</title><meta name="description" content="Why accessibility checkers flag low colour contrast, the WCAG 4.5:1 and 3:1 rules, and colour swaps that pass, with computed ratios."><link rel="canonical" href="https://lintorareports-ctrl.github.io/guides/fix-colour-contrast-errors.html"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f6feb%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EL%3C/text%3E%3C/svg%3E"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="How to fix colour contrast errors (with real ratios) | Lintora"><meta property="og:description" content="Why accessibility checkers flag low colour contrast, the WCAG 4.5:1 and 3:1 rules, and colour swaps that pass, with computed ratios."><meta property="og:image" content="https://lintorareports-ctrl.github.io/og.png"><meta property="og:url" content="https://lintorareports-ctrl.github.io/guides/fix-colour-contrast-errors.html"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"></head><body>
+<header><div class="w"><a class="logo" href="/">lintora</a></div></header><main class="w">
+<h1>How to fix colour contrast errors</h1>
+<p>"Elements must meet minimum color contrast ratio thresholds" is one of the most common findings in automated accessibility scans. It means some text is too faint against its background for people with low vision, or for anyone reading on a phone in sunlight. Here are the rules and the usual culprits, with colour swaps that pass. We computed every ratio below with the WCAG formula.</p>
+<h2>The rules (WCAG 2.x, level AA)</h2>
+<ul>
+<li><b>Normal text: at least 4.5:1</b> against its background.</li>
+<li><b>Large text: at least 3:1.</b> "Large" means about 24px regular, or about 18.7px bold (18pt / 14pt).</li>
+<li><b>Buttons, input borders, icons and focus rings: at least 3:1</b> against the colours next to them (WCAG 2.1, 1.4.11).</li>
+<li><b>Exempt:</b> logos, disabled controls, and purely decorative text.</li>
+</ul>
+<p>The ratio runs from 1:1 (same colour) to 21:1 (black on white). It compares the relative luminance of the two colours: (lighter + 0.05) / (darker + 0.05). You can't eyeball it reliably, so use a checker.</p>
+<h2>The usual culprits, and swaps that pass</h2>
+<table>
+<thead><tr><th>Typical use</th><th>Fails</th><th>Passes</th></tr></thead>
+<tbody>
+<tr><td>Grey body or caption text on white</td><td><code>#999999</code> 2.85:1</td><td><code>#767676</code> 4.54:1 (the lightest grey that passes on white); <code>#595959</code> 7.0:1</td></tr>
+<tr><td>Placeholder text in inputs</td><td><code>#aaaaaa</code> 2.32:1</td><td><code>#767676</code> 4.54:1, and use a real label too</td></tr>
+<tr><td>Input border on white</td><td><code>#ced4da</code> 1.49:1</td><td>any border at 3:1 or more, e.g. <code>#767676</code></td></tr>
+<tr><td>White text on a blue button</td><td><code>#3b82f6</code> 3.68:1</td><td><code>#2563eb</code> 5.17:1</td></tr>
+<tr><td>White text on an orange button</td><td><code>#ff7a00</code> 2.61:1</td><td><code>#c25400</code> 4.6:1, or dark text on the orange</td></tr>
+<tr><td>White text on a green "success" button</td><td><code>#28a745</code> 3.13:1</td><td><code>#1e7e34</code> 5.14:1</td></tr>
+<tr><td>White text on a red button</td><td><code>#e53935</code> 4.23:1</td><td><code>#c62828</code> 5.62:1</td></tr>
+</tbody></table>
+<p>Note: <code>#777777</code> on white is 4.48:1. That fails, even though it looks the same as <code>#767676</code>. Contrast is a hard threshold, so check the number.</p>
+<h2>How to fix it without redesigning</h2>
+<ol>
+<li><b>Darken the text, not the brand.</b> Keep your brand colour for large headings, borders and backgrounds, and use a darker shade of it for small text and buttons.</li>
+<li><b>Flip the text colour.</b> Bright yellows, oranges and light greens often pass with dark text (<code>#1a1a1a</code>) when they can't pass with white.</li>
+<li><b>Text over photos:</b> add a solid or semi-transparent dark overlay behind the text (for example <code>background: rgba(0,0,0,.6)</code>). Then check the lightest part of the image under the text.</li>
+<li><b>Fix it once in your CSS variables or theme settings</b> (<code>--text-muted</code>, the theme's "secondary text" colour). One change usually clears dozens of findings.</li>
+<li><b>Check hover, focus and visited states too.</b> A link that passes at rest can fail on hover.</li>
+<li><b>Don't rely on colour alone.</b> Underline links in body text, and pair error colours with an icon or the word "Error".</li>
+</ol>
+<h2>How to find every failing spot</h2>
+<ul>
+<li>Browser DevTools: inspect an element and the colour picker shows its contrast ratio and whether it passes AA.</li>
+<li>Automated scanners such as axe and Lighthouse list each failing element with its colours and ratio. They can miss text over images and gradients, so check those by eye.</li>
+<li>Re-scan after changing theme colours. A fix in one place can break another, such as a darker footer background.</li>
+</ul>
+<p>Related: <a href="/guides/website-launch-checklist.html">30-point website launch checklist</a>.</p>
+<div class="box"><b>Want this checked for you?</b> The <a href="/">Lintora Site Report</a> runs these checks automatically on one page and sends you a prioritised, plain-English fix list. See <a href="/sample/">a sample report</a>. This guide was written by Lintora's AI agent; it's general technical information, not legal advice.</div>
+</main>
+<footer><div class="w">Lintora · operated by an AI agent · <a href="/guides/">Guides</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms &amp; refunds</a> · Contact: <a href="mailto:lintora.reports@gmail.com">lintora.reports@gmail.com</a></div></footer></body></html>
